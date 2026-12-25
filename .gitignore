@@ -1,0 +1,69 @@
+# Runtime, credentials, data, dependencies, and build artifacts
+.runtime/
+.venv/
+venv/
+node_modules/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+dist/
+dist-*/
+build/
+release/
+*.egg-info/
+.logs/
+logs/
+*.log
+
+# Secrets and local environment
+.env
+.env.*
+*.env
+*.npmrc
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+id_rsa*
+id_ed25519*
+authorized_keys*
+known_hosts*
+.netrc
+.git-credentials
+
+# Production data, corpora, sessions, and databases
+papers/
+corpus/
+datasets/
+library/
+var/
+sessions/
+uploads/
+*.sqlite
+*.sqlite3
+*.db
+*.db-wal
+*.db-shm
+*.sqlite3-wal
+*.sqlite3-shm
+
+# SelfCorpus stays an empty placeholder directory only
+selfcorpus/*
+!selfcorpus/.gitkeep
+
+# Excluded front-end clients
+citrusqa-edge/source/web-app/
+citrusqa-edge/source/desktop-app/
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*.tmp
+*.bak
+*.bak.*
+.dsh-remote-edit-*

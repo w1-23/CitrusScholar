@@ -1,0 +1,150 @@
+name: papers-ragflow-v100
+
+services:
+  ragflow:
+    image: infiniflow/ragflow:v1.0.0@sha256:ed8dff41a7530ed8fb037fe7479a7c535429d42fa8d00aec28b54bcbc056934d
+    pull_policy: never
+    command: [--enable-adminserver, --init-superuser]
+    ports:
+      - "127.0.0.1:9381:80"
+    environment:
+      DOC_ENGINE: elasticsearch
+      DB_TYPE: mysql
+      RAGFLOW_HOST: 127.0.0.1
+      MYSQL_USER: ${MYSQL_USER:?required}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?required}
+      ELASTIC_PASSWORD: ${ELASTIC_PASSWORD:?required}
+      MINIO_USER: ${MINIO_USER:?required}
+      MINIO_PASSWORD: ${MINIO_PASSWORD:?required}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?required}
+      ADMIN_DEFAULT_PASSWORD: ${ADMIN_DEFAULT_PASSWORD:?required}
+      NATS_HOST: nats
+      TZ: Asia/Shanghai
+    depends_on:
+      mysql:
+        condition: service_healthy
+      es01:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+      kvrocks:
+        condition: service_healthy
+      nats:
+        condition: service_healthy
+    ulimits:
+      nofile: 65535
+      nproc: 65535
+    volumes:
+      - ./logs:/ragflow/logs
+      - ./upstream/docker/service_conf.yaml.template:/ragflow/conf/service_conf.yaml.template:ro
+      - ./upstream/docker/entrypoint.sh:/ragflow/entrypoint.sh:ro
+    healthcheck:
+      test: [CMD-SHELL, 'curl -fsS http://127.0.0.1/api/v1/system/healthz | grep -q "\"status\":\"ok\""']
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 45s
+    restart: unless-stopped
+
+  es01:
+    image: elasticsearch:8.11.3
+    pull_policy: never
+    tmpfs:
+      - /tmp:mode=1777,size=512m
+    environment:
+      node.name: es01
+      discovery.type: single-node
+      xpack.security.enabled: "true"
+      xpack.security.http.ssl.enabled: "false"
+      xpack.security.transport.ssl.enabled: "false"
+      ELASTIC_PASSWORD: ${ELASTIC_PASSWORD:?required}
+      ES_JAVA_OPTS: -Xms1g -Xmx1g
+    mem_limit: 4g
+    volumes:
+      - esdata:/usr/share/elasticsearch/data
+    healthcheck:
+      test: [CMD-SHELL, 'curl -fsS -u "elastic:$$ELASTIC_PASSWORD" http://127.0.0.1:9200/_cluster/health >/dev/null']
+      interval: 5s
+      timeout: 5s
+      retries: 35
+    restart: unless-stopped
+
+  mysql:
+    image: mysql:8.0.40
+    pull_policy: never
+    command:
+      - --max_connections=1000
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-authentication-plugin=mysql_native_password
+      - --tls_version=TLSv1.2,TLSv1.3
+      - --binlog_expire_logs_seconds=604800
+      - --innodb-buffer-pool-size=1G
+      - --innodb-redo-log-capacity=1G
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?required}
+      MYSQL_DATABASE: rag_flow
+      MYSQL_USER: ${MYSQL_USER:?required}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?required}
+    volumes:
+      - mysqldata:/var/lib/mysql
+    healthcheck:
+      test: [CMD-SHELL, 'MYSQL_PWD="$$MYSQL_PASSWORD" mysql --host=127.0.0.1 --user="$$MYSQL_USER" "$$MYSQL_DATABASE" --execute="SELECT 1" >/dev/null']
+      interval: 3s
+      timeout: 5s
+      retries: 40
+      start_period: 20s
+    restart: unless-stopped
+
+  minio:
+    image: pgsty/silo:RELEASE.2026-08-06T00-00-00Z
+    pull_policy: never
+    command: [server, --console-address, ':9001', /data]
+    environment:
+      MINIO_ROOT_USER: ${MINIO_USER:?required}
+      MINIO_ROOT_PASSWORD: ${MINIO_PASSWORD:?required}
+    volumes:
+      - miniodata:/data
+    healthcheck:
+      test: [CMD, curl, -fsS, http://127.0.0.1:9000/minio/health/live]
+      interval: 5s
+      timeout: 5s
+      retries: 25
+    restart: unless-stopped
+
+  kvrocks:
+    image: apache/kvrocks:2.16.0
+    pull_policy: never
+    user: '0:0'
+    entrypoint: [/bin/sh, -ec, 'umask 077; exec /bin/sh /etc/kvrocks/entrypoint.sh']
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?required}
+    volumes:
+      - kvrocksdata:/var/lib/kvrocks
+      - ./upstream/docker/kvrocks-entrypoint.sh:/etc/kvrocks/entrypoint.sh:ro
+    healthcheck:
+      test: [CMD-SHELL, 'REDISCLI_AUTH="$$REDIS_PASSWORD" redis-cli ping | grep -qx PONG']
+      interval: 5s
+      timeout: 5s
+      retries: 25
+    restart: unless-stopped
+
+  nats:
+    image: nats:2.14.2
+    pull_policy: never
+    command: [-js, -sd, /data, --http_port, '8222']
+    volumes:
+      - natsdata:/data
+    healthcheck:
+      test: [CMD, nats-server, --health-check]
+      interval: 5s
+      timeout: 5s
+      retries: 25
+    restart: unless-stopped
+
+volumes:
+  esdata:
+  mysqldata:
+  miniodata:
+  kvrocksdata:
+  natsdata:

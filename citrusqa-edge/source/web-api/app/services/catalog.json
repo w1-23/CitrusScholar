@@ -1,0 +1,11 @@
+[
+  {"id":"openai","name":"OpenAI","baseUrl":"https://api.openai.com/v1","protocol":"openai-chat","modelDiscovery":"models"},
+  {"id":"deepseek","name":"DeepSeek","baseUrl":"https://api.deepseek.com/v1","protocol":"openai-chat","modelDiscovery":"models"},
+  {"id":"qwen-cn","name":"阿里云百炼","baseUrl":"https://dashscope.aliyuncs.com/compatible-mode/v1","protocol":"openai-chat","modelDiscovery":"models"},
+  {"id":"moonshot-cn","name":"Kimi（月之暗面）","baseUrl":"https://api.moonshot.cn/v1","protocol":"openai-chat","modelDiscovery":"models"},
+  {"id":"zhipu-cn","name":"GLM（智谱 AI）","baseUrl":"https://open.bigmodel.cn/api/paas/v4","protocol":"openai-chat","modelDiscovery":"models"},
+  {"id":"minimax-cn","name":"MiniMax","baseUrl":"https://api.minimaxi.com/v1","protocol":"openai-chat","modelDiscovery":"models"},
+  {"id":"gemini","name":"Google Gemini","baseUrl":"https://generativelanguage.googleapis.com/v1beta/openai","protocol":"openai-chat","modelDiscovery":"models"},
+  {"id":"openrouter","name":"OpenRouter","baseUrl":"https://openrouter.ai/api/v1","protocol":"openai-chat","modelDiscovery":"models"},
+  {"id":"siliconflow-cn","name":"硅基流动","baseUrl":"https://api.siliconflow.cn/v1","protocol":"openai-chat","modelDiscovery":"models"}
+]

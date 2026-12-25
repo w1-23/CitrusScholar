@@ -7,14 +7,11 @@ CitrusScholar 是面向柑橘科研的智能科研工作台，聚焦学术检索
 
 ## 2 分钟演示视频
 
-<video controls playsinline preload="metadata" poster="https://raw.githubusercontent.com/w1-23/CitrusScholar/main/docs/poster.jpg" width="100%">
-  <source src="https://raw.githubusercontent.com/w1-23/CitrusScholar/main/docs/CitrusScholar_V5.9_Final_1080p60.mp4" type="video/mp4">
-  你的浏览器不支持内嵌视频，请使用下方链接打开。
-</video>
+https://github.com/user-attachments/assets/f40b5925-db9f-44ea-9268-e33f57210c2e
 
-[打开或下载演示视频（MP4，1080p60，2 分钟）](docs/CitrusScholar_V5.9_Final_1080p60.mp4)
+[打开或下载仓库内的完整转码版 MP4（1080p60，2 分钟，91.8 MB）](docs/CitrusScholar_V5.9_Final_1080p60.mp4)
 
-视频标题为 **CitrusScholar | 新页 V5.9**，时长 02:00。原始母带为 1080p60 H.264，约 330 MB；受 GitHub 普通 Git 单文件 100 MB 上限约束，仓库 `docs/` 保存的是转码压缩版（H.264 High + AAC，91.8 MB / 87.6 MiB），母带原文件未上传。封面图见 [docs/poster.jpg](docs/poster.jpg)。
+视频标题为 **CitrusScholar | 新页 V5.9**，时长 02:00。原始母带为 1080p60 H.264，约 330 MB；受 GitHub 普通 Git 单文件 100 MB 上限约束，仓库 `docs/` 保存的是转码压缩版（H.264 High + AAC，91.8 MB / 87.6 MiB），母带原文件未上传。README 内嵌播放器使用 GitHub 视频附件（同一转码版），仓库内同时保留该 MP4 以便克隆和下载；封面图见 [docs/poster.jpg](docs/poster.jpg)。
 
 ## 仓库结构
 
